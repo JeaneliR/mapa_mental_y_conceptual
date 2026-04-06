@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script src="https://unpkg.com/gojs/release/go.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  background: #1f2d3d;
+  color: white;
+  text-align: center;
+}
+
+#myDiagramDiv {
+  width: 90%;
+  height: 500px;
+  margin: auto;
+  border: 1px solid #555;
+  background: #2c3e50;
+  border-radius: 10px;
+}
+
+button {
+  margin: 10px;
+  padding: 10px 20px;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.mental { background: #3498db; }
+.conceptual { background: #2ecc71; }
+</style>
+</head>
+
+<body>
+
+<h2>Mapa Mental - App Delivery</h2>
+
+<button class="mental" onclick="showMental()">Modelo Mental Usuario</button>
+<button class="conceptual" onclick="showConceptual()">Modelo Conceptual Sistema</button>
+
+<div id="myDiagramDiv"></div>
+
+<script>
+const $ = go.GraphObject.make;
+
+const diagram = $(go.Diagram, "myDiagramDiv", {
+  "undoManager.isEnabled": true
+});
+
+// NODOS
+diagram.nodeTemplate =
+  $(go.Node, "Auto",
+    $(go.Shape, "RoundedRectangle",
+      { strokeWidth: 0 },
+      new go.Binding("fill", "color")
+    ),
+    $(go.TextBlock,
+      { margin: 8, stroke: "white", font: "bold 12px sans-serif" },
+      new go.Binding("text", "key"))
+  );
+
+// LINKS
+diagram.linkTemplate =
+  $(go.Link,
+    $(go.Shape, { strokeWidth: 2, stroke: "white" }),
+    $(go.Shape, { toArrow: "Standard", stroke: null, fill: "white" })
+  );
+
+// MODELO MENTAL
+const mentalNodes = [
+  { key: "Abrir App", color: "#3498db" },
+  { key: "Buscar restaurante", color: "#3498db" },
+  { key: "Elegir comida", color: "#3498db" },
+  { key: "Pagar", color: "#3498db" },
+  { key: "Esperar pedido", color: "#3498db" },
+  { key: "Cerrar App", color: "#e74c3c" }
+];
+
+const mentalLinks = [
+  { from: "Abrir App", to: "Buscar restaurante" },
+  { from: "Buscar restaurante", to: "Elegir comida" },
+  { from: "Elegir comida", to: "Pagar" },
+  { from: "Pagar", to: "Esperar pedido" },
+  { from: "Esperar pedido", to: "Cerrar App" }
+];
+
+// MODELO CONCEPTUAL
+const conceptualNodes = [
+  { key: "Sistema Delivery", color: "#2ecc71" },
+  { key: "Autenticación", color: "#2ecc71" },
+  { key: "Geolocalización", color: "#2ecc71" },
+  { key: "Base de datos", color: "#2ecc71" },
+  { key: "Carrito", color: "#2ecc71" },
+  { key: "Pago", color: "#2ecc71" },
+  { key: "Envío orden", color: "#2ecc71" },
+  { key: "Asignación repartidor", color: "#2ecc71" },
+  { key: "Seguimiento", color: "#2ecc71" },
+  { key: "Notificaciones", color: "#2ecc71" },
+  { key: "Entrega", color: "#2ecc71" }
+];
+
+const conceptualLinks = [
+  { from: "Sistema Delivery", to: "Autenticación" },
+  { from: "Autenticación", to: "Geolocalización" },
+  { from: "Geolocalización", to: "Base de datos" },
+  { from: "Base de datos", to: "Carrito" },
+  { from: "Carrito", to: "Pago" },
+  { from: "Pago", to: "Envío orden" },
+  { from: "Envío orden", to: "Asignación repartidor" },
+  { from: "Asignación repartidor", to: "Seguimiento" },
+  { from: "Seguimiento", to: "Notificaciones" },
+  { from: "Notificaciones", to: "Entrega" }
+];
+
+// BOTÓN MODELO MENTAL
+function showMental() {
+  diagram.layout = $(go.LayeredDigraphLayout, { direction: 0 });
+  diagram.model = new go.GraphLinksModel(mentalNodes, mentalLinks);
+}
+
+// BOTÓN MODELO CONCEPTUAL
+function showConceptual() {
+  diagram.layout = $(go.LayeredDigraphLayout, { direction: 90 });
+  diagram.model = new go.GraphLinksModel(conceptualNodes, conceptualLinks);
+}
+
+// INICIAL
+showMental();
+
+</script>
+
+</body>
+</html>
